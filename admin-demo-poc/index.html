@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Demo: online bestellen · Restaurant China</title>
+    <meta name="theme-color" content="#8e1b1b">
+    <link rel="icon" type="image/png" href="../images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+    <link href="demo.css" rel="stylesheet">
+</head>
+<body>
+
+    <div class="demo-banner" data-i18n="demoBanner">Demo: bestellingen zijn niet echt en worden enkel in deze browser bewaard.</div>
+
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a href="../" class="brand">Restaurant China</a>
+            <div class="topbar-actions">
+                <div class="lang" role="group" aria-label="Taal" data-i18n-aria="language">
+                    <button type="button" data-lang="nl" aria-pressed="true">NL</button>
+                    <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+                    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="wrap view-tabs" role="tablist">
+        <button type="button" role="tab" class="view-tab" data-view="customer" aria-selected="true">
+            <span data-i18n="tabCustomer">Klant</span>
+            <small data-i18n="tabCustomerHint">Bestelling plaatsen</small>
+        </button>
+        <button type="button" role="tab" class="view-tab" data-view="admin" aria-selected="false">
+            <span data-i18n="tabAdmin">Restaurant</span>
+            <small data-i18n="tabAdminHint">Bestellingen beheren</small>
+            <span class="badge" id="new-count" hidden>0</span>
+        </button>
+    </nav>
+
+    <!-- CUSTOMER VIEW -->
+    <main id="view-customer" class="wrap view">
+        <div id="ordering-closed" class="notice" hidden data-i18n="orderingPaused">Online bestellen is momenteel niet beschikbaar. Bel ons gerust.</div>
+
+        <div class="order-layout">
+            <section class="menu-list" aria-labelledby="menu-title">
+                <h1 id="menu-title" data-i18n="orderTitle">Online bestellen</h1>
+                <p class="note" data-i18n="orderIntro">Kies je gerechten en een afhaaluur. Je betaalt bij het afhalen.</p>
+                <div class="cat-chips" id="cat-chips"></div>
+                <div id="menu"></div>
+            </section>
+
+            <aside class="cart card" aria-labelledby="cart-title">
+                <h2 id="cart-title" data-i18n="cartTitle">Je bestelling</h2>
+                <p class="note" id="cart-empty" data-i18n="cartEmpty">Nog niets gekozen.</p>
+                <ul class="cart-lines" id="cart-lines"></ul>
+                <div class="cart-total" id="cart-total-row" hidden>
+                    <span data-i18n="total">Totaal</span>
+                    <strong id="cart-total">€ 0,00</strong>
+                </div>
+
+                <form id="checkout" hidden>
+                    <label>
+                        <span data-i18n="pickupTime">Afhaaluur</span>
+                        <select id="pickup" required></select>
+                    </label>
+                    <label>
+                        <span data-i18n="name">Naam</span>
+                        <input id="cust-name" type="text" autocomplete="name" required>
+                    </label>
+                    <label>
+                        <span data-i18n="phone">Telefoon</span>
+                        <input id="cust-phone" type="tel" autocomplete="tel" required>
+                    </label>
+                    <label>
+                        <span data-i18n="remark">Opmerking (optioneel)</span>
+                        <textarea id="cust-note" rows="2"></textarea>
+                    </label>
+                    <p class="note" data-i18n="payAtPickup">Betalen bij afhalen (cash of bancontact).</p>
+                    <button type="submit" class="btn btn-red btn-block" data-i18n="placeOrder">Bestelling plaatsen</button>
+                </form>
+            </aside>
+        </div>
+
+        <section id="confirmation" class="card confirmation" hidden>
+            <h2 data-i18n="thanks">Bedankt voor je bestelling!</h2>
+            <p><span data-i18n="orderNumber">Bestelnummer</span>: <strong id="conf-number"></strong></p>
+            <p><span data-i18n="pickupAt">Afhalen om</span> <strong id="conf-time"></strong> · Leuvensesteenweg 151, Kortenberg</p>
+            <ol class="steps" id="conf-steps">
+                <li data-step="new" data-i18n="statusNew">Ontvangen</li>
+                <li data-step="accepted" data-i18n="statusAccepted">Bevestigd</li>
+                <li data-step="ready" data-i18n="statusReady">Klaar om af te halen</li>
+                <li data-step="done" data-i18n="statusDone">Afgehaald</li>
+            </ol>
+            <p class="note" id="conf-rejected" hidden data-i18n="rejectedMsg">Het restaurant kon je bestelling helaas niet aannemen. Bel ons voor meer info.</p>
+            <p class="note" data-i18n="confHint">Tip: open het tabblad Restaurant om de bestelling te bevestigen en zie de status hier veranderen.</p>
+            <button type="button" class="btn btn-gold btn-small" id="new-order" data-i18n="newOrder">Nieuwe bestelling</button>
+        </section>
+    </main>
+
+    <!-- ADMIN VIEW -->
+    <main id="view-admin" class="wrap view" hidden>
+        <div class="admin-head">
+            <h1 data-i18n="adminTitle">Bestellingen</h1>
+            <div class="admin-tools">
+                <label class="switch">
+                    <input type="checkbox" id="ordering-toggle" checked>
+                    <span data-i18n="acceptOrders">Online bestellingen aan</span>
+                </label>
+                <button type="button" class="btn btn-gold btn-small" id="add-sample" data-i18n="addSample">+ Voorbeeldbestelling</button>
+                <button type="button" class="btn btn-small btn-ghost" id="reset-demo" data-i18n="resetDemo">Demo wissen</button>
+            </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="board">
+            <section class="col" data-col="new">
+                <h2><span data-i18n="colNew">Nieuw</span> <span class="count"></span></h2>
+                <div class="col-body"></div>
+            </section>
+            <section class="col" data-col="accepted">
+                <h2><span data-i18n="colAccepted">In bereiding</span> <span class="count"></span></h2>
+                <div class="col-body"></div>
+            </section>
+            <section class="col" data-col="ready">
+                <h2><span data-i18n="colReady">Klaar</span> <span class="count"></span></h2>
+                <div class="col-body"></div>
+            </section>
+            <section class="col" data-col="done">
+                <h2><span data-i18n="colDone">Afgehaald / geweigerd</span> <span class="count"></span></h2>
+                <div class="col-body"></div>
+            </section>
+        </div>
+    </main>
+
+    <a href="#cart-title" class="btn btn-red mobile-cart" id="mobile-cart" hidden>
+        <span data-i18n="viewOrder">Bekijk bestelling</span> · <span id="mobile-cart-total"></span>
+    </a>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="demo.js"></script>
+</body>
+</html>
